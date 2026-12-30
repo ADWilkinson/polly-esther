@@ -33,7 +33,7 @@ const MINDS = {
     said: ({ content = [] }) => content.filter(({ type }) => type === 'text').map(({ text }) => text).join(''),
   },
   openrouter: {
-    path: '/chat/completions', headers: {},
+    path: '/v1/chat/completions', headers: {},
     body: (system, user) => ({ model: MODEL ?? 'anthropic/claude-haiku-5.5', max_tokens: 2_000, reasoning: { effort: 'low' }, messages: [{ role: 'system', content: system }, { role: 'user', content: user }] }),
     said: ({ choices }) => choices?.[0]?.message?.content,
   },

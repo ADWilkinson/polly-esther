@@ -92,6 +92,14 @@ test('a wish turns her at a fork, and a refusal does not stop her', async () => 
   assert.equal(book.state, 'asleep');
   assert.equal(book.said.at(-1).text, 'If I must.');
 });
+test('a brain that is refused is left alone, and she sails on the mate\'s word', async () => {
+  let asked = 0;
+  let sailed = 0;
+  const answer = { you: { at: 'sea', idle: true, level: 3 }, suggestion: { tool: 'wait', args: {} } };
+  await sail({ minutes: 0.03, sea: { call: async name => { if (name === 'wait') sailed++; return answer; } }, think: async () => { asked++; throw new Error('403'); } });
+  assert.equal(asked, 1);
+  assert.ok(sailed > 2);
+});
 for (const provider of ['claude', 'openrouter']) test(`she thinks through ${provider}, and holds no key to it`, async () => {
   connected = [provider, 'deepgram'];
   const mind = await import(`../src/brain.mjs?${provider}`);

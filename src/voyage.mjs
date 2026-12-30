@@ -40,7 +40,7 @@ export async function sail({ minutes, sea = new Sea(), think = choose }) {
       move = look.suggestion ?? move;
       if (thoughts < THOUGHTS && Date.now() > quiet) {
         const { wish } = await read();
-        const mine = await think({ wish: wish?.text ?? null, suggestion: move, look }).catch(error => void note('thinking hurts:', error.message));
+        const mine = await think({ wish: wish?.text ?? null, suggestion: move, look }).catch(error => { note('thinking hurts, so no more of it this voyage:', error.message); thoughts = THOUGHTS; });
         if (mine) {
           thoughts++;
           quiet = Date.now() + 20_000;
