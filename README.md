@@ -37,7 +37,7 @@ You need [flyctl](https://fly.io/docs/flyctl/install/) and a Fly.io account.
 bin/setup.sh <your-org> my-parrot
 ```
 
-That makes a Sprite with one CPU and a $5 monthly spend limit, installs her, and sets the alarm clock. Then add the connectors in the Fly dashboard and allow her Sprite to use them. Open the private address it prints to tell her what you want.
+That makes a Sprite with one CPU and a $5 monthly spend limit, installs her, and sets the alarm clock. Then add two connectors in the Fly dashboard, OpenRouter (or Claude) and Deepgram, and allow her Sprite to use them. A night costs a few pence of Claude Haiku. Open the private address it prints to tell her what you want.
 
 On your own machine, with Node 20 or later and nothing to install:
 
