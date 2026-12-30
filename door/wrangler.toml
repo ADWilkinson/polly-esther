@@ -1,0 +1,8 @@
+name = "polly-esther"
+main = "worker.js"
+compatibility_date = "2026-12-01"
+workers_dev = false
+routes = [{ pattern = "polly.broadside.fun", custom_domain = true }]
+
+[vars]
+SPRITE = "polly-esther-cajpc.sprites.app"

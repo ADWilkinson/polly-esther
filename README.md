@@ -8,7 +8,7 @@ Nothing on the jumper is made up. If she has a bad night, that goes on too.
 
 ![Polly on her perch, with a day's sailing on the jumper](docs/polly.jpg)
 
-**Meet her:** [polly-esther-cajpc.sprites.app](https://polly-esther-cajpc.sprites.app). Anybody can whisper a wish and send her out.
+**Meet her:** [polly.broadside.fun](https://polly.broadside.fun). Anybody can whisper a wish and send her out.
 
 Built for [Fly.io Hack-mas 2026](https://fly.io/hackmas).
 
@@ -61,6 +61,7 @@ npm test
 | `src/logbook.mjs` | What she keeps, and which events become which stitches |
 | `src/mcp.mjs` | A very small MCP client |
 | `src/server.mjs` | The two doors |
+| `door/` | A small Cloudflare Worker that gives her Sprite a nicer address |
 | `public/knit.js` | Polly and her jumper, built from blocks and lit in code. One block is one stitch |
 | `public/broadside/` | Lettering and pictures from the game. See the licence note below |
 
