@@ -1,0 +1,10 @@
+{
+  "name": "polly-esther",
+  "version": "1.0.0",
+  "description": "A parrot in a hideous Christmas jumper who captains a pirate ship while you sleep. Built on a Fly.io Sprite for Hack-mas 2026.",
+  "type": "module",
+  "private": true,
+  "license": "MIT",
+  "engines": { "node": ">=20" },
+  "scripts": { "test": "node --test", "start": "node src/server.mjs", "sail": "node src/voyage.mjs --minutes 10", "squawk": "node src/voyage.mjs --squawk" }
+}

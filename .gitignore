@@ -1,0 +1,4 @@
+node_modules
+.polly
+*.key
+.DS_Store

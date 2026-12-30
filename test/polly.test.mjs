@@ -1,0 +1,76 @@
+import assert from 'node:assert/strict';
+import { mkdtemp, readFile, stat } from 'node:fs/promises';
+import { createServer } from 'node:http';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import test from 'node:test';
+
+process.env.POLLY_HOME = await mkdtemp(join(tmpdir(), 'polly-'));
+const { STITCHES, change, knit, read, readKey, saveKey, stitchesFrom } = await import('../src/logbook.mjs');
+const { allowed, plainly } = await import('../src/brain.mjs');
+const { sail, squawk } = await import('../src/voyage.mjs');
+const { shown } = await import('../src/server.mjs');
+
+test('only what really happened becomes a stitch', () => {
+  const order = { tool: 'wait', args: {} };
+  const of = answer => stitchesFrom(order, answer, 5).map(({ kind, of }) => [kind, of]);
+  assert.deepEqual(of({ woke: 'sank', why: 'Sank Crooked Bargain. 40 XP.', news: ['Level 2: Deckhand II. You have a new ability.'] }), [['bauble', 'Crooked Bargain'], ['star', '2']]);
+  assert.deepEqual(of({ woke: 'docked', why: 'Tied up at Port Fortune.' }), [['light', 'Port Fortune']]);
+  assert.deepEqual(of({ news: ['910 gold for Bram the Unlucky.'] }), [['skull', 'Bram the Unlucky']]);
+  assert.deepEqual(of({ news: [{ text: 'You were sunk by Red Meg. You are safe in Port Fortune.' }] }), [['patch', 'Red Meg']]);
+  assert.deepEqual(of({ woke: 'time', why: '30 seconds have gone by.', news: ['The Kraken is rising in the Maw.'] }), []);
+});
+test('gold counts only when it was paid', () => {
+  const sell = { tool: 'act', args: { do: 'sell' } };
+  assert.equal(stitchesFrom(sell, { ok: true, text: 'Sold 4 for 65 gold. 30 XP.', data: { paid: 65 } })[0].of, 65);
+  assert.deepEqual(stitchesFrom(sell, { ok: false, error: 'No.' }), []);
+  assert.deepEqual(stitchesFrom({ tool: 'act', args: { do: 'buy' } }, { ok: true, data: { paid: 65 } }), []);
+});
+test('she may sail, trade and fight, and nothing else', () => {
+  assert.ok(allowed({ tool: 'order', args: { kind: 'attack', prey: 'raider' } }));
+  assert.ok(allowed({ tool: 'act', args: { do: 'sell' } }));
+  for (const move of [null, {}, { tool: 'enlist', args: {} }, { tool: 'act', args: { do: 'say', text: 'hello' } }, { tool: 'act', args: { do: 'renew_agent_key' } }, { tool: 'act', args: { do: 'crew_join' } }, { tool: 'order', args: null }]) assert.ok(!allowed(move), JSON.stringify(move));
+});
+test('two hands on the logbook lose nothing', async () => {
+  await Promise.all(Array.from({ length: 30 }, () => change(book => void book.visitors++)));
+  assert.equal((await read()).visitors, 30);
+});
+test('the oldest comes unpicked when the jumper is full', async () => {
+  await change(book => { for (let ship = 0; ship < STITCHES + 20; ship++) knit(book, [{ kind: 'bauble', of: `Ship ${ship}`, text: '', at: ship }]); });
+  const { stitches, totals } = await read();
+  assert.equal(stitches.length, STITCHES);
+  assert.equal(stitches[0].of, 'Ship 20');
+  assert.equal(totals.sunk, STITCHES + 20);
+});
+test('her key is hers alone, and never leaves in the state', async () => {
+  await saveKey('bsa_secret');
+  assert.equal(await readKey(), 'bsa_secret');
+  assert.equal((await stat(join(process.env.POLLY_HOME, 'captain.key'))).mode & 0o777, 0o600);
+  assert.ok(!JSON.stringify(shown(await read())).includes('bsa_'));
+  assert.ok(!(await readFile(join(process.env.POLLY_HOME, 'logbook.json'), 'utf8')).includes('bsa_'));
+});
+test('a wish turns her at a fork, and a refusal does not stop her', async () => {
+  const calls = [];
+  const answers = { order: { ok: true, suggestion: { tool: 'wait', args: { seconds: 1 } } }, wait: { woke: 'sank', why: 'Sank Merry Widow. 40 XP.', you: { at: 'sea', idle: true, level: 3 }, suggestion: { tool: 'order', args: { kind: 'loot' } } }, look: { you: { at: 'sea', idle: true, level: 3 }, suggestion: { tool: 'order', args: { kind: 'loot' } } } };
+  const sea = { call: async (name, args = {}) => {
+    calls.push([name, args.kind ?? args.do ?? '']);
+    if (args.kind === 'attack') return { refused: 'Not here.' };
+    return name === 'board' ? answers.look : answers[name];
+  } };
+  await change(book => { book.wish = { text: 'Pick a fight.', by: 'a visitor', at: 1 }; });
+  const heard = [];
+  await sail({ minutes: 0.03, sea, think: async ({ wish }) => { heard.push(wish); return heard.length === 1 ? { tool: 'order', args: { kind: 'attack', prey: 'raider' }, say: 'If I must.' } : null; } });
+  assert.equal(heard[0], 'Pick a fight.');
+  assert.deepEqual(calls[1], ['order', 'attack']);
+  assert.ok(calls.some(([name]) => name === 'wait'), 'she carried on');
+  const book = await read();
+  assert.equal(book.state, 'asleep');
+  assert.equal(book.said.at(-1).text, 'If I must.');
+});
+test('with nobody to write it or read it out, the squawk is still true', async () => {
+  const text = await squawk({ write: async log => plainly(log), say: async () => null });
+  assert.match(text, /^Squawk\. Good morning\. I sank \d+ ships/);
+  const { squawk: kept } = await read();
+  assert.equal(kept.voiced, false);
+  assert.equal(kept.text, text);
+});

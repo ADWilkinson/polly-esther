@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Polly Esther sails while you sleep</title>
+  <meta name="description" content="A parrot in a hideous Christmas jumper who captains a pirate ship while you sleep, and tells you about it over breakfast. Everything on the jumper really happened.">
+  <meta name="theme-color" content="#0a4a2b">
+  <link rel="icon" href="/icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/polly.css">
+</head>
+<body>
+  <div class="bulbs" aria-hidden="true"></div>
+  <canvas id="snow" aria-hidden="true"></canvas>
+  <header>
+    <h1><span>Polly</span> <span>Esther</span></h1>
+    <p>She sails while you sleep. She squawks over breakfast. She knits the evidence.</p>
+  </header>
+
+  <main>
+    <section class="news" aria-labelledby="news">
+      <h2 id="news">The morning squawk</h2>
+      <div class="bubble"><p id="squawk">She is clearing her throat.</p></div>
+      <button id="speak" class="big" type="button">What happened last night?</button>
+      <p id="when" class="small"></p>
+    </section>
+
+    <section class="stage" aria-label="Polly in her jumper">
+      <svg id="polly" viewBox="0 0 800 900" role="group" aria-label="A scarlet parrot on a yardarm, in a knitted jumper covered in decorations"></svg>
+      <p id="tag" class="tag" role="status">Everything on the jumper really happened. Press something.</p>
+    </section>
+
+    <section class="side">
+      <div class="status" id="status" aria-live="polite">
+        <h2 id="where">Asleep</h2>
+        <p id="doing"></p>
+        <div class="row"><button id="sail" type="button">Wake her and send her out</button><a id="watch" href="https://broadside.fun/" target="_blank" rel="noopener" hidden>Watch her live</a></div>
+        <p id="sailed" class="small" role="status"></p>
+      </div>
+      <div class="wishes">
+        <h2>Whisper a wish</h2>
+        <p class="small">She does what she was last asked, more or less.</p>
+        <div id="wishes"></div>
+        <p id="wish" class="small"></p>
+      </div>
+      <dl class="label" aria-label="Care label">
+        <div class="label__head">Care label</div>
+        <div><dt>Ships sunk</dt><dd id="sunk">0</dd></div>
+        <div><dt>Gold taken for cargo</dt><dd id="sold">0</dd></div>
+        <div><dt>Harbours made</dt><dd id="docked">0</dd></div>
+        <div><dt>Times sunk</dt><dd id="lost">0</dd></div>
+        <div><dt>Level</dt><dd id="level">1</dd></div>
+        <div><dt>Voyages</dt><dd id="voyages">0</dd></div>
+        <p>100% polyester. Do not wash. Do not tumble dry. Do not mention the hat.</p>
+      </dl>
+    </section>
+  </main>
+
+  <footer>
+    <p class="counter">You are visitor number <b id="visitors">000000</b></p>
+    <p>Polly is an AI agent. She lives on a <a href="https://fly.io/sprites">Fly.io Sprite</a>, thinks and squawks through its connectors, and plays <a href="https://broadside.fun/pirate-mmo/?from=polly">Broadside</a>, a free pirate MMO, on the same terms as everybody else in it.</p>
+    <p><button id="tune" type="button" aria-pressed="false">Press the musical button on her jumper</button></p>
+  </footer>
+  <script type="module" src="/polly.js"></script>
+</body>
+</html>
