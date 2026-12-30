@@ -3,17 +3,18 @@
 <head>
   <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Whisper to Polly</title>
+  <link rel="icon" href="/icon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="/polly.css">
 </head>
 <body class="owner">
-  <main class="whisper">
-    <h1>Whisper to Polly</h1>
-    <p>Only you can open this door. Tell her what you want by morning, in your own words.</p>
+  <main class="window">
+    <h1 class="ruled" style="font: 700 27px/1.15 Eczar, serif">Whisper to Polly</h1>
+    <p style="margin-top: 12px">Only you can open this door. Tell her what you want by morning, in your own words.</p>
     <form id="whisper">
       <label for="text">Tonight, please</label>
       <textarea id="text" maxlength="300" rows="3" placeholder="fill the hold with pearls and don't get sunk again" required></textarea>
-      <button type="submit">Tell her</button>
-      <p id="told" role="status"></p>
+      <button class="plank plank--gold helm" type="submit">Tell her</button>
+      <p id="told" class="quiet" role="status"></p>
     </form>
   </main>
   <script type="module" src="/owner.js"></script>

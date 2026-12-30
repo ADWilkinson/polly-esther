@@ -15,7 +15,7 @@ import { HOME, change, read } from './logbook.mjs';
 const OWNER = process.argv.includes('--owner');
 const PORT = Number(process.env.PORT) || (OWNER ? 8081 : 8080);
 const PUBLIC = fileURLToPath(new URL('../public/', import.meta.url));
-const TYPES = { '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.svg': 'image/svg+xml', '.png': 'image/png', '.mp3': 'audio/mpeg' };
+const TYPES = { '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.svg': 'image/svg+xml', '.png': 'image/png', '.mp3': 'audio/mpeg', '.webp': 'image/webp', '.woff2': 'font/woff2', '.txt': 'text/plain; charset=utf-8' };
 /** What a stranger may whisper to her. A list, because the page is public and she does as she is told. */
 export const WISHES = {
   rum: 'Bring me rum. Buy it cheap or take it, and sell it where they are thirsty.',

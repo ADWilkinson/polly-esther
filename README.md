@@ -57,6 +57,7 @@ npm test
 | `src/logbook.mjs` | What she keeps, and which events become which stitches |
 | `src/mcp.mjs` | A very small MCP client |
 | `src/server.mjs` | The two doors |
-| `public/jumper.js` | The knitting. Every stitch is drawn in code |
+| `public/knit.js` | Polly and her jumper, built from blocks and lit in code. One block is one stitch |
+| `public/broadside/` | Lettering and pictures from the game. See the licence note below |
 
-MIT licence. The parrot, the jumper and Broadside are by Andrew Wilkinson at Galleon Labs, built with AI help.
+The code is MIT. The pictures in `public/broadside/` are Broadside's own art, copyright Galleon Labs, and are not covered by it. The typefaces there are under the SIL Open Font License. The parrot, the jumper and Broadside are by Andrew Wilkinson at Galleon Labs, built with AI help.

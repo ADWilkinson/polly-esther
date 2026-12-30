@@ -3,63 +3,54 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Polly Esther sails while you sleep</title>
-  <meta name="description" content="A parrot in a hideous Christmas jumper who captains a pirate ship while you sleep, and tells you about it over breakfast. Everything on the jumper really happened.">
-  <meta name="theme-color" content="#0a4a2b">
+  <title>Polly Esther, a parrot captain in Broadside</title>
+  <meta name="description" content="A parrot in a hideous Christmas jumper who captains a real ship in Broadside while you sleep, and tells you about it over breakfast. Everything on the jumper really happened.">
+  <meta name="theme-color" content="#1f5a63">
   <link rel="icon" href="/icon.svg" type="image/svg+xml">
+  <link rel="preload" href="/broadside/eczar-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/polly.css">
 </head>
 <body>
-  <div class="bulbs" aria-hidden="true"></div>
   <canvas id="snow" aria-hidden="true"></canvas>
   <header>
-    <h1><span>Polly</span> <span>Esther</span></h1>
-    <p>She sails while you sleep. She squawks over breakfast. She knits the evidence.</p>
+    <h1><svg class="sign" viewBox="-1 -1 93 13" role="img" aria-label="Polly Esther"><defs><linearGradient id="ivory" x2="0" y2="1"><stop stop-color="#fffde2"/><stop offset=".54" stop-color="#fff1bc"/><stop offset=".54" stop-color="#ffdc8f"/><stop offset="1" stop-color="#ffbf5d"/></linearGradient><g id="type" fill-rule="evenodd"><path transform="translate(0)" d="M0 0H6V1H7V5H6V6H2V9H0ZM2 2V4H5V2Z"/><path transform="translate(8)" d="M1 0H6V1H7V8H6V9H1V8H0V1H1ZM2 2V7H5V2Z"/><path transform="translate(16)" d="M0 0H2V7H7V9H0Z"/><path transform="translate(24)" d="M0 0H2V7H7V9H0Z"/><path transform="translate(32)" d="M0 0H2V3H3V4H4V3H5V0H7V4H6V5H5V9H2V5H1V4H0Z"/><path transform="translate(44)" d="M0 0H7V2H2V3.5H6V5.5H2V7H7V9H0Z"/><path transform="translate(52)" d="M1 0H7V2H2V3H6V4H7V8H6V9H0V7H5V6H1V5H0V1H1Z"/><path transform="translate(60)" d="M0 0H7V2H5V9H2V2H0Z"/><path transform="translate(68)" d="M0 0H2V3H5V0H7V9H5V5H2V9H0Z"/><path transform="translate(76)" d="M0 0H7V2H2V3.5H6V5.5H2V7H7V9H0Z"/><path transform="translate(84)" d="M0 0H6V1H7V5H5V6H6V7H7V9H4V7H3V6H2V9H0ZM2 2V4H5V2Z"/></g></defs><g stroke="#061220" stroke-width="1.45"><use href="#type" y="1.8"/><use href="#type"/></g><use href="#type" y="1.6" fill="#8d3f21"/><use href="#type" y=".85" fill="#d57a2f"/><use href="#type" fill="url(#ivory)" stroke="#fff8da" stroke-width=".12"/></svg></h1>
+    <p class="ribbon">Parrot captain <i></i> <a href="https://broadside.fun/pirate-mmo/?from=polly">Broadside</a></p>
+    <p class="strap">She sails while you sleep. She knits the evidence.</p>
   </header>
 
-  <main>
-    <section class="news" aria-labelledby="news">
-      <h2 id="news">The morning squawk</h2>
-      <div class="bubble"><p id="squawk">She is clearing her throat.</p></div>
-      <button id="speak" class="big" type="button">What happened last night?</button>
-      <p id="when" class="small"></p>
-    </section>
+  <section class="window news" aria-labelledby="news">
+    <h2 id="news" class="ruled">The morning squawk</h2>
+    <div class="paper"><p id="squawk">She is clearing her throat.</p><p id="when"></p></div>
+    <button id="speak" class="plank plank--gold helm" type="button">Hear the news</button>
+    <h3>Latest on the jumper</h3>
+    <ol id="latest"></ol>
+  </section>
 
-    <section class="stage" aria-label="Polly in her jumper">
-      <svg id="polly" viewBox="0 0 800 900" role="group" aria-label="A scarlet parrot on a yardarm, in a knitted jumper covered in decorations"></svg>
-      <p id="tag" class="tag" role="status">Everything on the jumper really happened. Press something.</p>
-    </section>
+  <section class="stage" aria-label="Polly in her jumper">
+    <canvas id="polly" role="img" aria-label="A scarlet parrot in a tricorne hat and a knitted jumper covered in decorations, standing on a ship's rail"></canvas>
+    <p id="tag" class="slip" role="status">Everything on the jumper really happened. Press a bit of it.</p>
+  </section>
 
-    <section class="side">
-      <div class="status" id="status" aria-live="polite">
-        <h2 id="where">Asleep</h2>
-        <p id="doing"></p>
-        <div class="row"><button id="sail" type="button">Wake her and send her out</button><a id="watch" href="https://broadside.fun/" target="_blank" rel="noopener" hidden>Watch her live</a></div>
-        <p id="sailed" class="small" role="status"></p>
-      </div>
-      <div class="wishes">
-        <h2>Whisper a wish</h2>
-        <p class="small">She does what she was last asked, more or less.</p>
-        <div id="wishes"></div>
-        <p id="wish" class="small"></p>
-      </div>
-      <dl class="label" aria-label="Care label">
-        <div class="label__head">Care label</div>
-        <div><dt>Ships sunk</dt><dd id="sunk">0</dd></div>
-        <div><dt>Gold taken for cargo</dt><dd id="sold">0</dd></div>
-        <div><dt>Harbours made</dt><dd id="docked">0</dd></div>
-        <div><dt>Times sunk</dt><dd id="lost">0</dd></div>
-        <div><dt>Level</dt><dd id="level">1</dd></div>
-        <div><dt>Voyages</dt><dd id="voyages">0</dd></div>
-        <p>100% polyester. Do not wash. Do not tumble dry. Do not mention the hat.</p>
-      </dl>
-    </section>
-  </main>
+  <section class="window orders" aria-label="Orders">
+    <div aria-live="polite"><h2 id="where" class="ruled">Asleep</h2><p id="doing"></p></div>
+    <div class="row"><button id="sail" class="plank" type="button">Send her out</button><a id="watch" class="plank" href="https://broadside.fun/" target="_blank" rel="noopener" hidden>Watch live</a></div>
+    <p id="sailed" class="quiet" role="status"></p>
+    <h3>Whisper a wish</h3>
+    <div id="wishes"></div>
+    <p id="wish" class="quiet"></p>
+  </section>
 
-  <footer>
-    <p class="counter">You are visitor number <b id="visitors">000000</b></p>
-    <p>Polly is an AI agent. She lives on a <a href="https://fly.io/sprites">Fly.io Sprite</a>, thinks and squawks through its connectors, and plays <a href="https://broadside.fun/pirate-mmo/?from=polly">Broadside</a>, a free pirate MMO, on the same terms as everybody else in it.</p>
-    <p><button id="tune" type="button" aria-pressed="false">Press the musical button on her jumper</button></p>
+  <footer class="boards">
+    <dl aria-label="Her record">
+      <div><dt>Level</dt><dd id="level">1</dd></div>
+      <div><dt>Ships sunk</dt><dd id="sunk">0</dd></div>
+      <div><dt>Times sunk</dt><dd id="lost">0</dd></div>
+      <div><dt>Gold for cargo</dt><dd id="sold">0</dd></div>
+      <div><dt>Harbours made</dt><dd id="docked">0</dd></div>
+      <div><dt>Voyages</dt><dd id="voyages">0</dd></div>
+    </dl>
+    <p>Polly is an AI agent. She lives on a <a href="https://fly.io/sprites">Fly.io Sprite</a>, thinks and squawks through its connectors, and plays <a href="https://broadside.fun/pirate-mmo/?from=polly">Broadside</a>, a free pirate MMO, by the same rules as everybody else in it.</p>
+    <p class="care">Care label: 100% polyester. Do not wash. Do not tumble dry. Do not mention the hat. <button id="tune" type="button" aria-pressed="false">Press the musical button</button> <span>Visitor <b id="visitors">000000</b></span></p>
   </footer>
   <script type="module" src="/polly.js"></script>
 </body>

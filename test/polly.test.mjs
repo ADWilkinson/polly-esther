@@ -58,6 +58,15 @@ test('the oldest comes unpicked when the jumper is full', async () => {
   assert.equal(stitches[0].of, 'Ship 20');
   assert.equal(totals.sunk, STITCHES + 20);
 });
+test('she wears one level, one light to a port and only so many baubles', async () => {
+  const { worn } = await import('../public/knit.js');
+  const all = [['star', '2'], ['light', 'Port Fortune'], ['star', '3'], ['light', 'Port Fortune'], ['light', 'Ember Rock'], ...Array.from({ length: 40 }, (_, n) => ['bauble', `Ship ${n}`])].map(([kind, of], at) => ({ kind, of, at }));
+  const on = [...worn(all)];
+  assert.deepEqual(on.filter(({ kind }) => kind === 'star').map(({ of }) => of), ['3']);
+  assert.equal(on.filter(({ kind }) => kind === 'light').length, 2);
+  assert.equal(on.filter(({ kind }) => kind === 'bauble').length, 26);
+  assert.equal(on[0].of, 'Ship 39');
+});
 test('her key is hers alone, and never leaves in the state', async () => {
   await saveKey('bsa_secret');
   assert.equal(await readKey(), 'bsa_secret');
