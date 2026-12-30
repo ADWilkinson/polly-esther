@@ -11,7 +11,7 @@ let connected = [];
 const gateway = createServer(async (request, response) => {
   let body = '';
   for await (const chunk of request) body += chunk;
-  if (request.url === '/list') return response.end(JSON.stringify({ connections: connected.map(provider => ({ provider, gateway_base_url: `${base}/${provider}/conn` })) }));
+  if (request.url === '/list') return response.end(JSON.stringify({ connections: connected.flatMap(provider => [{ provider, connection_type: 'api_key', gateway_base_url: `${base}/${provider}/conn` }, { provider, connection_type: 'provisioned', gateway_base_url: `${base}/${provider}/empty` }]) }));
   heardAt.push({ url: request.url, headers: request.headers, body: JSON.parse(body) });
   if (request.url.includes('/v1/speak')) return response.end(Buffer.from('mp3'));
   const text = 'Very well.\n```json\n{"tool":"order","args":{"kind":"attack","prey":"raider"},"say":"Hold my knitting."}\n```';
@@ -106,7 +106,7 @@ for (const provider of ['claude', 'openrouter']) test(`she thinks through ${prov
   const move = await mind.choose({ wish: 'Pick a fight.', suggestion: { tool: 'wait', args: {} }, look: {} });
   assert.deepEqual(move, { tool: 'order', args: { kind: 'attack', prey: 'raider' }, say: 'Hold my knitting.' });
   assert.equal(String(await mind.speak('Squawk.')), 'mp3');
-  for (const { url, headers } of heardAt.splice(0)) assert.ok(!headers.authorization && !headers['x-api-key'], url);
+  for (const { url, headers } of heardAt.splice(0)) { assert.ok(!headers.authorization && !headers['x-api-key'], url); assert.ok(url.includes('/conn/'), url); }
 });
 test('with nobody to write it or read it out, the squawk is still true', async () => {
   const text = await squawk({ write: async log => plainly(log), say: async () => null });

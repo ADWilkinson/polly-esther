@@ -13,6 +13,8 @@ export async function connectors() {
   try {
     const answer = await fetch(`${GATEWAY}/list`, { signal: AbortSignal.timeout(5_000) });
     const { connections = [] } = answer.ok ? await answer.json() : {};
+    // Fly's own managed connection goes first, so that one with her person's key takes its place where there are both.
+    connections.sort((one, other) => (other.connection_type === 'provisioned') - (one.connection_type === 'provisioned'));
     known = Object.fromEntries(connections.map(({ provider, gateway_base_url }) => [String(provider).toLowerCase(), gateway_base_url]));
   } catch {
     known = {};
