@@ -41,17 +41,20 @@ const MINDS = {
   },
 };
 
-async function ask(system, user) {
+/** `spare` is a free model for when the account has run dry. It may pick a move. It may not write the news, because it gets the sums wrong. */
+async function ask(system, user, { spare = null } = {}) {
   const { claude, anthropic, openrouter } = await connectors();
   const base = claude ?? anthropic ?? openrouter;
   if (!base) return null;
   const mind = base === openrouter ? MINDS.openrouter : MINDS.claude;
-  const response = await fetch(base + mind.path, {
+  const send = more => fetch(base + mind.path, {
     method: 'POST',
     headers: { 'content-type': 'application/json', ...mind.headers },
-    body: JSON.stringify(mind.body(system, user)),
+    body: JSON.stringify({ ...mind.body(system, user), ...more }),
     signal: AbortSignal.timeout(25_000),
   });
+  let response = await send({});
+  if (response.status === 402 && spare && base === openrouter) response = await send({ model: spare });
   if (!response.ok) throw new Error(`The model said ${response.status}: ${(await response.text()).slice(0, 200)}`);
   return mind.said(await response.json())?.trim() || null;
 }
@@ -78,6 +81,7 @@ Orders (tool "order"): {"kind":"attack","prey":"merchant"|"raider"|"enemy"|"ghos
 In port (tool "act"): copy a "do" you are shown, such as {"do":"buy","good":"rum","units":6}, {"do":"accept_contract","contract":ID}, {"do":"undock"}.
 Use only ids that appear below. If the mate's suggestion already serves the wish, or nothing here does, reply with exactly the suggestion's tool and args.`,
     `Your person's wish: ${JSON.stringify(wish)}\n\nThe mate suggests: ${JSON.stringify(suggestion)}\n\nHow things stand: ${JSON.stringify(look).slice(0, 7_000)}`,
+    { spare: 'nvidia/nemotron-3-ultra-550b-a55b:free' },
   );
   if (!answer) return null;
   try {

@@ -7,6 +7,7 @@ import test from 'node:test';
 
 // A stand-in for the Sprites gateway: it lists what is connected and answers as each provider would.
 const heardAt = [];
+let broke = false;
 let connected = [];
 const gateway = createServer(async (request, response) => {
   let body = '';
@@ -14,6 +15,7 @@ const gateway = createServer(async (request, response) => {
   if (request.url === '/list') return response.end(JSON.stringify({ connections: connected.flatMap(provider => [{ provider, connection_type: 'api_key', gateway_base_url: `${base}/${provider}/conn` }, { provider, connection_type: 'provisioned', gateway_base_url: `${base}/${provider}/empty` }]) }));
   heardAt.push({ url: request.url, headers: request.headers, body: JSON.parse(body) });
   if (request.url.includes('/v1/speak')) return response.end(Buffer.from('mp3'));
+  if (broke && !heardAt.at(-1).body.model.endsWith(':free')) { response.statusCode = 402; return response.end('{}'); }
   const text = 'Very well.\n```json\n{"tool":"order","args":{"kind":"attack","prey":"raider"},"say":"Hold my knitting."}\n```';
   response.end(JSON.stringify(request.url.endsWith('/v1/messages') ? { content: [{ type: 'thinking', thinking: '' }, { type: 'text', text }] } : { choices: [{ message: { content: text } }] }));
 }).listen(0);
@@ -107,6 +109,14 @@ for (const provider of ['claude', 'openrouter']) test(`she thinks through ${prov
   assert.deepEqual(move, { tool: 'order', args: { kind: 'attack', prey: 'raider' }, say: 'Hold my knitting.' });
   assert.equal(String(await mind.speak('Squawk.')), 'mp3');
   for (const { url, headers } of heardAt.splice(0)) { assert.ok(!headers.authorization && !headers['x-api-key'], url); assert.ok(url.includes('/conn/'), url); }
+});
+test('with no credit left a free model may pick her move, but not write her news', async () => {
+  connected = ['openrouter'];
+  broke = true;
+  const mind = await import('../src/brain.mjs?broke');
+  assert.equal((await mind.choose({ wish: 'Pick a fight.', suggestion: { tool: 'wait', args: {} }, look: {} })).args.kind, 'attack');
+  assert.match(await mind.compose({ stitches: [], totals: { level: 2 }, wish: null }), /^Squawk\. Good morning\. I sank nobody/);
+  broke = false;
 });
 test('with nobody to write it or read it out, the squawk is still true', async () => {
   const text = await squawk({ write: async log => plainly(log), say: async () => null });
