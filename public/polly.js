@@ -24,7 +24,7 @@ function show(next) {
   if (watch) $('watch').href = watch;
   $('sail').disabled = sailing;
   for (const [id, value] of Object.entries({ sunk: totals.sunk, sold: totals.sold, docked: totals.docked, lost: totals.lost, level: totals.level, voyages: totals.voyages })) $(id).textContent = count(value);
-  $('squawk').textContent = squawk?.text ?? 'Squawk. I have not been out yet. Look at this jumper. Not a thing on it.';
+  $('squawk').textContent = squawk?.text ?? (totals.voyages ? 'Squawk. You get the news at half past seven and not before. Look at the jumper.' : 'Squawk. I have not been out yet. Look at this jumper. Not a thing on it.');
   $('when').textContent = squawk ? `Squawked ${new Date(squawk.at).toLocaleDateString('en-GB', { weekday: 'long' })} at ${clock(squawk.at)}, after ${squawk.stitches} new ${squawk.stitches === 1 ? 'thing' : 'things'} on the jumper.` : '';
   $('wish').textContent = wish ? `Last wish, from ${wish.by} at ${clock(wish.at)}: “${wish.text}”` : 'Nobody has asked her for anything yet.';
   if (!$('wishes').childElementCount) $('wishes').append(...wishes.map(id => Object.assign(document.createElement('button'), { type: 'button', textContent: LABELS[id] ?? id, onclick: () => whisper(id) })));
