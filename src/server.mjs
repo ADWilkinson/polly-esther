@@ -91,6 +91,7 @@ async function serve(request, response) {
   if (method !== 'GET' && method !== 'HEAD') return reply(response, 405, { error: 'No.' });
   const name = url.pathname === '/' ? (OWNER ? 'owner.html' : 'index.html') : normalize(url.pathname).replace(/^(\.\.[/\\])+/, '');
   const file = url.pathname === '/squawk.mp3' ? join(HOME, 'squawk.mp3') : join(PUBLIC, name);
+  if (!OWNER && /owner\.(html|js)$/.test(file)) return reply(response, 404, { error: 'Nothing there.' });
   if (file !== join(HOME, 'squawk.mp3') && !file.startsWith(PUBLIC)) return reply(response, 404, { error: 'Nothing there.' });
   const found = await stat(file).catch(() => null);
   if (!found?.isFile()) return reply(response, 404, { error: 'Nothing there.' });
