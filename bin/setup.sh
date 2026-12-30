@@ -28,4 +28,5 @@ fly sprites automations create "${on[@]}" squawk --cron '30 7 * * *' --timezone 
   --exec --after sleep_if_woken --timeout 5m -- "$node_at" "$nest/src/voyage.mjs" --squawk
 
 fly sprites url -o "$org" "$name"
+fly sprites services list "${on[@]}"  # the one called owner is where you tell her what you want
 echo "Private until you say otherwise:  fly sprites config update -o $org $name --url-auth public"
