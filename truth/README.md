@@ -26,7 +26,7 @@ Even the good ones slip on somewhere between one night in nine and most nights, 
 
 ## What this doesn't show yet
 
-It's one prompt, one kind of character and 30 nights. The sizes come from different families, so size isn't the only thing that changed. Gemma 4 31B failed to answer on four nights, which are left out. The marker is itself a large model, though it was given the answer key and never told whose work it was marking. A check by hand of 28 of its marks found two that could be argued either way.
+It's one prompt, one kind of character and 30 nights. The sizes come from different families, so size isn't the only thing that changed. Gemma 4 31B failed to answer on four nights, which are left out. The marker is itself a large model, though it was given the answer key and never told whose work it was marking. A second AI reviewer read 28 of its marks against the log and found two that could be argued either way. No person has checked them yet.
 
 Next: the same family at every size, small models trained on the sea itself, and a referee that catches a false line before she says it.
 
