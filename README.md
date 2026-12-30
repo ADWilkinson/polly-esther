@@ -65,7 +65,9 @@ npm test
 | `src/logbook.mjs` | What she keeps, and which events become which stitches |
 | `src/mcp.mjs` | A very small MCP client |
 | `src/server.mjs` | The two doors |
+| `truth/` | How truthful she is: the test, and every line and mark from the first run |
 | `door/` | A small Cloudflare Worker that gives her Sprite a nicer address |
+| `AGENTS.md` | For whoever changes her next: the rules she lives by, and how to update the live one |
 | `public/knit.js` | Polly and her jumper, built from blocks and lit in code. One block is one stitch |
 | `public/broadside/` | Lettering and pictures from the game. See the licence note below |
 
