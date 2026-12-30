@@ -116,6 +116,8 @@ $('speak').onclick = async () => {
   $('speak').textContent = 'That will do, Polly';
   if (book?.squawk?.voiced) {
     const audio = new Audio(`/squawk.mp3?at=${book.squawk.at}`);
+    // A person's voice, wound up a little until it is a parrot's.
+    Object.assign(audio, { playbackRate: 1.14, preservesPitch: false });
     const context = new AudioContext();
     const ear = context.createAnalyser();
     ear.fftSize = 256;

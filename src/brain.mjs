@@ -4,7 +4,7 @@
  */
 const GATEWAY = process.env.SPRITES_GATEWAY ?? 'http://sprite.internal/v1/gateway';
 const MODEL = process.env.POLLY_MODEL;
-const VOICE = process.env.POLLY_VOICE ?? 'aura-2-draco-en';
+const VOICE = process.env.POLLY_VOICE ?? 'aura-athena-en';
 let known = null;
 
 /** Where each connector answers, by the provider's name. Asked once a run, because a connector can be added while she sleeps. */
