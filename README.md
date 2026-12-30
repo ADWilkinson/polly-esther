@@ -6,6 +6,10 @@ You tell her what you want by morning. Through the night she sails a real ship i
 
 Nothing on the jumper is made up. If she has a bad night, that goes on too.
 
+![Polly on her perch, with a day's sailing on the jumper](docs/polly.jpg)
+
+**Meet her:** [polly-esther-cajpc.sprites.app](https://polly-esther-cajpc.sprites.app). Anybody can whisper a wish and send her out.
+
 Built for [Fly.io Hack-mas 2026](https://fly.io/hackmas).
 
 ## How it works
