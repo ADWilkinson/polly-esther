@@ -94,6 +94,19 @@ test('a wish turns her at a fork, and a refusal does not stop her', async () => 
   assert.equal(book.state, 'asleep');
   assert.equal(book.said.at(-1).text, 'If I must.');
 });
+test('told to fight while tied up, she casts off first', async () => {
+  const calls = [];
+  let tied = true;
+  const you = () => ({ at: tied ? 'docked at mistral_bay' : 'sea', idle: true, level: 3 });
+  const sea = { call: async (name, args = {}) => {
+    calls.push(args.do ?? args.kind ?? name);
+    if (args.do === 'undock') tied = false;
+    if (name === 'order' && tied) return { refused: 'You are docked. Set sail first.' };
+    return { you: you(), suggestion: { tool: 'wait', args: {} } };
+  } };
+  await sail({ minutes: 0.01, sea, think: async () => ({ tool: 'order', args: { kind: 'attack', prey: 'raider' }, say: '' }) });
+  assert.deepEqual(calls.slice(1, 4), ['attack', 'undock', 'attack']);
+});
 test('a brain that is refused is left alone, and she sails on the mate\'s word', async () => {
   let asked = 0;
   let sailed = 0;

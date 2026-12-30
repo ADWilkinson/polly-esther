@@ -3,6 +3,7 @@
  *   node src/voyage.mjs --minutes 12     sail
  *   node src/voyage.mjs --squawk         write and record the morning's news
  */
+import { execFile } from 'node:child_process';
 import { writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { allowed, choose, compose, speak } from './brain.mjs';
@@ -53,6 +54,11 @@ export async function sail({ minutes, sea = new Sea(), think = choose }) {
     if (!allowed(move)) move = { tool: 'wait', args: { seconds: 20 } };
     const call = { tool: move.tool, args: move.args };
     answer = await sea.call(call.tool, call.args);
+    // Her orders come faster than her knots. If she is still tied up, she casts off and tries again.
+    if (call.tool === 'order' && /docked|set sail first/i.test(answer.refused ?? answer.error ?? '')) {
+      await sea.call('act', { do: 'undock' });
+      answer = await sea.call(call.tool, call.args);
+    }
     stuck = answer.refused || answer.ok === false ? stuck + 1 : 0;
     if (stuck) {
       note('refused:', answer.refused ?? answer.error ?? '');
@@ -86,6 +92,8 @@ export async function squawk({ write = compose, say = speak } = {}) {
 if (import.meta.main ?? process.argv[1]?.endsWith('voyage.mjs')) {
   const flag = name => process.argv.includes(`--${name}`);
   const minutes = Number(process.argv[process.argv.indexOf('--minutes') + 1]) || 10;
+  // A Sprite nods off when nobody is looking at it, and a visitor who sends her out may well leave. Anywhere else this does nothing.
+  await new Promise(resolve => execFile('sprite-env', ['keep-awake', '--for', `${flag('squawk') ? 3 : minutes + 2}m`], { timeout: 5_000 }, error => { if (error) note('no hold on the Sprite:', error.message.split('\n')[0]); resolve(); }));
   try {
     if (flag('squawk')) await squawk();
     else await sail({ minutes });
