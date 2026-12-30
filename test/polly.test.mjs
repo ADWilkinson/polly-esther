@@ -86,7 +86,7 @@ test('a wish turns her at a fork, and a refusal does not stop her', async () => 
   } };
   await change(book => { book.wish = { text: 'Pick a fight.', by: 'a visitor', at: 1 }; });
   const heard = [];
-  await sail({ minutes: 0.03, sea, think: async ({ wish }) => { heard.push(wish); return heard.length === 1 ? { tool: 'order', args: { kind: 'attack', prey: 'raider' }, say: 'If I must.' } : null; } });
+  await sail({ minutes: 0.03, homeward: 0, sea, think: async ({ wish }) => { heard.push(wish); return heard.length === 1 ? { tool: 'order', args: { kind: 'attack', prey: 'raider' }, say: 'If I must.' } : null; } });
   assert.equal(heard[0], 'Pick a fight.');
   assert.deepEqual(calls[1], ['order', 'attack']);
   assert.ok(calls.some(([name]) => name === 'wait'), 'she carried on');
@@ -104,14 +104,21 @@ test('told to fight while tied up, she casts off first', async () => {
     if (name === 'order' && tied) return { refused: 'You are docked. Set sail first.' };
     return { you: you(), suggestion: { tool: 'wait', args: {} } };
   } };
-  await sail({ minutes: 0.01, sea, think: async () => ({ tool: 'order', args: { kind: 'attack', prey: 'raider' }, say: '' }) });
+  await sail({ minutes: 0.01, homeward: 0, sea, think: async () => ({ tool: 'order', args: { kind: 'attack', prey: 'raider' }, say: '' }) });
   assert.deepEqual(calls.slice(1, 4), ['attack', 'undock', 'attack']);
+});
+test('when her time is up she makes for a port, and stops there', async () => {
+  let legs = 0;
+  const sea = { call: async name => (name === 'wait' && ++legs === 3 ? { woke: 'docked', why: 'Tied up at Port Fortune.', you: { at: 'docked at port_fortune', idle: true, level: 3 } } : { you: { at: 'sea', idle: false, level: 3 }, suggestion: { tool: 'wait', args: {} } }) };
+  await sail({ minutes: 0, homeward: 15_000, sea, think: async () => { throw new Error('She should not be thinking now.'); } });
+  assert.equal(legs, 3);
+  assert.equal((await read()).stitches.at(-1).of, 'Port Fortune');
 });
 test('a brain that is refused is left alone, and she sails on the mate\'s word', async () => {
   let asked = 0;
   let sailed = 0;
   const answer = { you: { at: 'sea', idle: true, level: 3 }, suggestion: { tool: 'wait', args: {} } };
-  await sail({ minutes: 0.03, sea: { call: async name => { if (name === 'wait') sailed++; return answer; } }, think: async () => { asked++; throw new Error('403'); } });
+  await sail({ minutes: 0.03, homeward: 0, sea: { call: async name => { if (name === 'wait') sailed++; return answer; } }, think: async () => { asked++; throw new Error('403'); } });
   assert.equal(asked, 1);
   assert.ok(sailed > 2);
 });

@@ -13,6 +13,8 @@ import { Sea } from './mcp.mjs';
 const NAME = process.env.POLLY_NAME ?? 'Polly Esther';
 /** She thinks for herself this many times a voyage. The mate's suggestions carry the rest for nothing. */
 const THOUGHTS = 10;
+/** And this much longer to find a port when her time is up. */
+const HOMEWARD = 3 * 60_000;
 const pause = ms => new Promise(resolve => setTimeout(resolve, ms));
 const note = (...words) => console.log(new Date().toISOString().slice(11, 19), ...words);
 
@@ -26,20 +28,22 @@ async function aboard(sea) {
   return enlisted;
 }
 
-export async function sail({ minutes, sea = new Sea(), think = choose }) {
+export async function sail({ minutes, homeward = HOMEWARD, sea = new Sea(), think = choose }) {
   const until = Date.now() + minutes * 60_000;
   let answer = await aboard(sea);
   await change(book => { Object.assign(book, { state: 'sailing', since: Date.now() }); book.totals.voyages++; });
   let thoughts = 0;
   let stuck = 0;
   let quiet = 0;
-  while (Date.now() < until && stuck < 6) {
+  // Time is up when she is tied up. Left at sea she would sail on with nobody writing it down.
+  let tied = false;
+  while ((Date.now() < until || (!tied && Date.now() < until + homeward)) && stuck < 6) {
     let move = answer.suggestion;
     const { you } = answer;
     if (!move || you?.idle || String(you?.at ?? '').startsWith('docked')) {
       const look = you ? answer : await sea.call('look');
       move = look.suggestion ?? move;
-      if (thoughts < THOUGHTS && Date.now() > quiet) {
+      if (thoughts < THOUGHTS && Date.now() > quiet && Date.now() < until) {
         const { wish } = await read();
         const mine = await think({ wish: wish?.text ?? null, suggestion: move, look }).catch(error => { note('thinking hurts, so no more of it this voyage:', error.message); thoughts = THOUGHTS; });
         if (mine) {
@@ -70,6 +74,9 @@ export async function sail({ minutes, sea = new Sea(), think = choose }) {
       if (answer.you) book.now = { waters: answer.you.waters ?? answer.you.at, hull: answer.you.hullPercent, gold: answer.you.gold, level: answer.you.level, hold: answer.you.hold, doing: answer.you.doing ?? answer.doing ?? null, at: Date.now() };
       if (answer.you?.level) book.totals.level = Math.max(book.totals.level, answer.you.level);
     });
+    if (answer.you?.at) tied = String(answer.you.at).startsWith('docked');
+    else if (happened.some(({ kind }) => kind === 'light')) tied = true;
+    if (call.args.do === 'undock') tied = false;
     for (const { text } of happened) note(text);
     await pause(300);
   }
@@ -93,7 +100,7 @@ if (import.meta.main ?? process.argv[1]?.endsWith('voyage.mjs')) {
   const flag = name => process.argv.includes(`--${name}`);
   const minutes = Number(process.argv[process.argv.indexOf('--minutes') + 1]) || 10;
   // A Sprite nods off when nobody is looking at it, and a visitor who sends her out may well leave. Anywhere else this does nothing.
-  await new Promise(resolve => execFile('sprite-env', ['keep-awake', '--for', `${flag('squawk') ? 3 : minutes + 2}m`], { timeout: 5_000 }, error => { if (error) note('no hold on the Sprite:', error.message.split('\n')[0]); resolve(); }));
+  await new Promise(resolve => execFile('sprite-env', ['keep-awake', '--for', `${flag('squawk') ? 3 : minutes + 5}m`], { timeout: 5_000 }, error => { if (error) note('no hold on the Sprite:', error.message.split('\n')[0]); resolve(); }));
   try {
     if (flag('squawk')) await squawk();
     else await sail({ minutes });
