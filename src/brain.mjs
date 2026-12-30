@@ -41,7 +41,7 @@ const MINDS = {
   },
 };
 
-/** `spare` is a free model for when the account has run dry. It may pick a move. It may not write the news, because it gets the sums wrong. */
+/** `spare` is a free model for when the account has run dry. It picks her moves. Her news is read straight from the log until there is credit again. */
 async function ask(system, user, { spare = null } = {}) {
   const { claude, anthropic, openrouter } = await connectors();
   const base = claude ?? anthropic ?? openrouter;
