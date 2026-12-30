@@ -33,6 +33,10 @@ She follows the first mate's suggestions, which the game sends with every answer
 
 With no connectors at all she still sails, and reads out her log in her own plain words.
 
+## How truthful is she?
+
+She has a log, so what she says can be checked. In a first test over 30 nights, small models got about seven claims in ten right and larger ones more than nine in ten. [The results, and how to repeat them](truth/README.md).
+
 ## Run your own
 
 You need [flyctl](https://fly.io/docs/flyctl/install/) and a Fly.io account.
