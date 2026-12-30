@@ -5,6 +5,22 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import test from 'node:test';
 
+// A stand-in for the Sprites gateway: it lists what is connected and answers as each provider would.
+const heardAt = [];
+let connected = [];
+const gateway = createServer(async (request, response) => {
+  let body = '';
+  for await (const chunk of request) body += chunk;
+  if (request.url === '/list') return response.end(JSON.stringify({ connections: connected.map(provider => ({ provider, gateway_base_url: `${base}/${provider}/conn` })) }));
+  heardAt.push({ url: request.url, headers: request.headers, body: JSON.parse(body) });
+  if (request.url.includes('/v1/speak')) return response.end(Buffer.from('mp3'));
+  const text = 'Very well.\n```json\n{"tool":"order","args":{"kind":"attack","prey":"raider"},"say":"Hold my knitting."}\n```';
+  response.end(JSON.stringify(request.url.endsWith('/v1/messages') ? { content: [{ type: 'thinking', thinking: '' }, { type: 'text', text }] } : { choices: [{ message: { content: text } }] }));
+}).listen(0);
+const base = `http://127.0.0.1:${gateway.address().port}`;
+process.env.SPRITES_GATEWAY = base;
+test.after(() => gateway.close());
+
 process.env.POLLY_HOME = await mkdtemp(join(tmpdir(), 'polly-'));
 const { STITCHES, change, knit, read, readKey, saveKey, stitchesFrom } = await import('../src/logbook.mjs');
 const { allowed, plainly } = await import('../src/brain.mjs');
@@ -66,6 +82,14 @@ test('a wish turns her at a fork, and a refusal does not stop her', async () => 
   const book = await read();
   assert.equal(book.state, 'asleep');
   assert.equal(book.said.at(-1).text, 'If I must.');
+});
+for (const provider of ['claude', 'openrouter']) test(`she thinks through ${provider}, and holds no key to it`, async () => {
+  connected = [provider, 'deepgram'];
+  const mind = await import(`../src/brain.mjs?${provider}`);
+  const move = await mind.choose({ wish: 'Pick a fight.', suggestion: { tool: 'wait', args: {} }, look: {} });
+  assert.deepEqual(move, { tool: 'order', args: { kind: 'attack', prey: 'raider' }, say: 'Hold my knitting.' });
+  assert.equal(String(await mind.speak('Squawk.')), 'mp3');
+  for (const { url, headers } of heardAt.splice(0)) assert.ok(!headers.authorization && !headers['x-api-key'], url);
 });
 test('with nobody to write it or read it out, the squawk is still true', async () => {
   const text = await squawk({ write: async log => plainly(log), say: async () => null });
