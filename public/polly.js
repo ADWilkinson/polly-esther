@@ -63,7 +63,7 @@ function show(next) {
   const sailing = state === 'sailing';
   $('where').textContent = sailing ? 'At sea' : 'Asleep';
   $('doing').textContent = sailing
-    ? [now?.waters ? `In ${now.waters}.` : 'Casting off.', now?.doing ? `${now.doing[0].toUpperCase()}${now.doing.slice(1)}.` : ''].join(' ')
+    ? [/^docked/.test(now?.waters) ? `Tied up at ${book.stitches.findLast(({ kind }) => kind === 'light')?.of ?? 'a port'}.` : now?.waters ? `In ${now.waters}.` : 'Casting off.', now?.doing ? `${now.doing[0].toUpperCase()}${now.doing.slice(1)}.` : ''].join(' ')
     : `Since ${clock(since)}. She goes out every hour through the night, London time, and squawks at half past seven.`;
   $('watch').hidden = !watch;
   if (watch) $('watch').href = watch;
